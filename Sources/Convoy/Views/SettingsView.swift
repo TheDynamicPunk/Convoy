@@ -130,6 +130,14 @@ struct GeneralSettingsView: View {
             }
 
             Section {
+                Toggle("Keep Mac awake while downloading", isOn: $settings.preventSleepWhileDownloading)
+            } header: {
+                Text("Sleep")
+            } footer: {
+                Text("Keeps your Mac from sleeping on its own while a download is running. The display can still turn off, and closing the lid, choosing Sleep, or a low battery still puts your Mac to sleep.")
+            }
+
+            Section {
                 Toggle("Download notifications", isOn: $settings.showNotifications)
                 Toggle("Completion sound", isOn: $settings.playCompletionSound)
                     .disabled(!settings.showNotifications)

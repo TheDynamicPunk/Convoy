@@ -2862,7 +2862,28 @@ public enum DownloadStatus: Sendable, Equatable {
     /// Resolved the instant the person answers the conflict sheet — see
     /// DownloadManager's conflictWaiters and DownloadTask.markConflictResolved.
     case awaitingDuplicateResolution
-    
+
+    /// Whether the task is working on the person's behalf right now: bytes are
+    /// moving, or it is in the preparation or recovery step of a transfer that
+    /// is under way (probing the server, checking files, refreshing a link).
+    ///
+    /// Not transferring: queued (`.waiting`), `.paused`, every finished state,
+    /// and `.awaitingDuplicateResolution`, which is deliberately stopped until
+    /// the person answers the conflict sheet. A torrent that is only seeding
+    /// is `.completed`, so it doesn't count either.
+    ///
+    /// Written without a `default` so that adding a status doesn't compile
+    /// until someone decides which side of this line it falls on.
+    public var isTransferring: Bool {
+        switch self {
+        case .starting, .validating, .refreshingLink, .downloading:
+            return true
+        case .waiting, .paused, .completed, .failed, .cancelled,
+             .urlExpired, .destinationMissing, .awaitingDuplicateResolution:
+            return false
+        }
+    }
+
     public var sortOrder: Int {
         switch self {
         case .awaitingDuplicateResolution: return 0

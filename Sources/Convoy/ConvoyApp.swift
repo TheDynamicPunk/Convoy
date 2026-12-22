@@ -10,6 +10,9 @@ let appLogger = Logger(subsystem: "Convoy", category: "AppLaunch")
 final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Held for the life of the app; see its use in applicationDidFinishLaunching.
     private var conflictObserver: NSObjectProtocol?
+    /// Held for the life of the app: it owns the sleep assertion, and letting go
+    /// of it would drop the assertion with it.
+    private var sleepPrevention: SleepPreventionService?
 
     /// A second running copy switches to the one that owns the download list
     /// and quits, before any window or menu bar item exists.
@@ -61,6 +64,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         DownloadCompletionAlertService.shared.start()
+        let sleepPrevention = SleepPreventionService(manager: .shared)
+        sleepPrevention.start()
+        self.sleepPrevention = sleepPrevention
         BrowserSetupModel.shared.launch()
         _ = AppUpdater.shared
         // Helper versions travel in app updates now, so an update can leave

@@ -26,6 +26,7 @@ public final class AppSettings: ObservableObject {
         case downloadCategoriesEnabled
         case downloadCategories
         case hideDockIcon
+        case preventSleepWhileDownloading
         case torrentSeedingPolicy
         case torrentSeedRatioLimit
         case torrentSeedDurationMinutes
@@ -67,6 +68,16 @@ public final class AppSettings: ObservableObject {
     @AppStorage(Key.playCompletionSound.rawValue) public var playCompletionSound: Bool = true
     /// When on, Convoy lives only in the menu bar — no Dock icon and not shown in the ⌘+Tab app switcher.
     @AppStorage(Key.hideDockIcon.rawValue) public var hideDockIcon: Bool = false
+    /// Keeps the Mac from sleeping on its own while a download is transferring
+    /// (see `SleepPreventionService`). It doesn't stop a closed lid, the Apple
+    /// menu or a low battery from sleeping the Mac, and the display can still
+    /// sleep and lock.
+    ///
+    /// On by default: a Mac that idles to sleep mid-download interrupts the
+    /// transfer, which is exactly what nobody who started it wants. It has no
+    /// effect when nothing is downloading, because the Mac is only held awake
+    /// while something is transferring and sleeps as usual the rest of the time.
+    @AppStorage(Key.preventSleepWhileDownloading.rawValue) public var preventSleepWhileDownloading: Bool = true
     /// How much has to pile up before the main window mentions it.
     @AppStorage(Key.temporaryFilesNoticeThresholdGB.rawValue) public var temporaryFilesNoticeThresholdGB: Double =
         TemporaryStorageNotice.defaultThresholdGB
