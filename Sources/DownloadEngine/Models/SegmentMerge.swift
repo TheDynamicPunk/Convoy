@@ -128,10 +128,8 @@ enum SegmentMerge {
     static func ensureSpace(forWriting bytes: Int64, at destination: URL) throws {
         guard bytes > 0 else { return }
         let folder = destination.deletingLastPathComponent()
-        guard let available = try? folder.resourceValues(
-            forKeys: [.volumeAvailableCapacityForImportantUsageKey]
-        ).volumeAvailableCapacityForImportantUsage else { return }
-        guard available < bytes else { return }
+        guard let available = VolumeSpace.availableBytes(at: folder),
+              available < bytes else { return }
         throw SegmentMergeError.notEnoughSpace(needed: bytes - available)
     }
 }

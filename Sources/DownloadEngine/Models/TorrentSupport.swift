@@ -75,32 +75,17 @@ enum TorrentDiskSpace {
         availableSpace: ((URL) -> Int64?)? = nil
     ) -> String? {
         guard requiredBytes > 0 else { return nil }
-        let queryURL = existingAncestor(of: folder)
+        let queryURL = VolumeSpace.existingAncestor(of: folder)
         let available: Int64?
         if let availableSpace {
             available = availableSpace(queryURL)
         } else {
-            available = try? queryURL.resourceValues(
-                forKeys: [.volumeAvailableCapacityForImportantUsageKey]
-            ).volumeAvailableCapacityForImportantUsage
+            available = VolumeSpace.availableBytes(at: queryURL)
         }
         guard let available, available < requiredBytes else { return nil }
         let volumeName = (try? queryURL.resourceValues(forKeys: [.volumeNameKey]).volumeName)
             ?? queryURL.lastPathComponent
         return "Not enough space on \(volumeName): needs \(ByteFormat.size(requiredBytes)), has \(ByteFormat.size(available))."
-    }
-
-    /// Walks up to the nearest existing ancestor so volume queries work even
-    /// before the torrent's own subfolder has been created.
-    private static func existingAncestor(of url: URL) -> URL {
-        var current = url
-        let fm = FileManager.default
-        while !fm.fileExists(atPath: current.path) {
-            let parent = current.deletingLastPathComponent()
-            if parent.path == current.path { break }
-            current = parent
-        }
-        return current
     }
 
     /// Detects disk-full messages reported by the engine mid-download.
