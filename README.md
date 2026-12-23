@@ -15,6 +15,10 @@ macOS asks you to approve it once — see [Installing](#installing).
   once (1–16, configurable), with a single-connection fallback for servers
   that don't support ranges.
 - **Pause and resume**, including across quitting and reopening the app.
+- **Stays awake while downloading** — keeps the Mac from sleeping on its own
+  while a download is running (on by default; Settings → General). The display
+  can still turn off, and closing the lid, choosing Sleep or a low battery
+  still puts the Mac to sleep.
 - **Browser integration** for Chromium browsers (Chrome, Brave, Edge, Vivaldi,
   Opera, Arc, Helium, Chromium) and Firefox-based ones (Firefox, Zen, Floorp,
   LibreWolf, Waterfox): intercepts downloads, adds right-click items for
